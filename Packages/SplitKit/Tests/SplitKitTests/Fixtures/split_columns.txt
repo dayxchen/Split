@@ -1,0 +1,21 @@
+Sakura Ramen House
+200 Market St, Suite 4
+San Francisco, CA 94105
+Order #1187
+Tonkotsu Ramen
+Spicy Miso Ramen
+Gyoza (6 pc)
+Edamame
+Sapporo Draft
+$16.00
+$15.50
+$8.00
+$5.50
+$7.00
+Subtotal
+Tax
+Total
+$52.00
+$4.49
+$56.49
+Thank you! Visit us at sakuraramen.example

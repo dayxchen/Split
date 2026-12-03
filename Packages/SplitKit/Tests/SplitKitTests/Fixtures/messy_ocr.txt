@@ -1,0 +1,18 @@
+BLUE HARBOR GRILL
+**********************
+88 HARBOR BLVD.
+TEL 555.867.5309
+CASHIER: TOM   ORD#: 0042
+--------------------
+FISH TACOS        12.5O
+CLAM CHOWDER      S8.75
+BBQ WINGS..........11,00
+ICED TEA          3 .25
+KEY LIME PIE       6.50 T
+--------------------
+SUBTTL            42.00
+TAX                3.47
+TOTAL             45.47
+VISA ************4417
+APPROVAL: 08812C
+THANK YOU!!

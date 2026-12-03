@@ -1,0 +1,16 @@
+Taqueria El Sol
+Tel: 512-555-0199
+2 x Carnitas Taco          9.00
+3 @ 3.50 Horchata         10.50
+1 Chips & Guac             7.25
+Quesadilla                 8.75
+  + Add Steak              3.00
+  - no onions
+Beer x2                   12.00
+Happy Hour Discount       -4.00
+Coupon SAVE5              (5.00)
+Subtotal                  41.50
+Tax 8.25%                  3.42
+Total                     44.92
+CASH                      50.00
+CHANGE                     5.08

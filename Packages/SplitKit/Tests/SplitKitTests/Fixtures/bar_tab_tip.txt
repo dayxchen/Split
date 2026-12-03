@@ -1,0 +1,27 @@
+THE COPPER TAP
+Bar & Kitchen
+www.coppertap.example
+Server: Jess
+Tab: Ana's group
+-----------------------------
+Hazy IPA                 8.00
+Hazy IPA                 8.00
+Old Fashioned           13.00
+Truffle Fries            9.00
+Nachos Supreme          14.00
+-----------------------------
+Subtotal                52.00
+Tax                      4.68
+Total                   56.68
+
+Suggested Gratuity
+18% = $9.36
+20% = $10.40
+22% = $11.44
+
+Tip                     11.32
+Total                   68.00
+VISA XXXX1234
+Auth Code: 552019
+Signature ______________
+CUSTOMER COPY

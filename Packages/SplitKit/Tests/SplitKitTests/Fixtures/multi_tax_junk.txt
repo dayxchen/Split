@@ -1,0 +1,24 @@
+Welcome to
+LUCKY DRAGON
+Chinese Cuisine
+3301 W Broadway Ave
+Vancouver, BC V6K 2H2
+Ph: 604-555-0123
+Date: 2026-11-28   Time: 19:05
+Table: 7   Guests: 5   Server: 11
+Order No. 55821
+Qty Item                 Amount
+1   HOT & SOUR SOUP      12.95
+1   GENERAL TSO CHICKEN  18.50
+2   SPRING ROLLS          9.90
+1   BEEF CHOW FUN        17.25
+1   VEGETABLE FRIED RICE 14.95
+5   JASMINE TEA          12.50
+SUB-TOTAL                86.05
+GST 5%                    4.30
+PST 7%                    1.33
+LIQUOR TAX 10%            0.00
+Service Charge 15%       12.91
+TOTAL                   104.59
+Thank you for your visit
+Tell us how we did: survey.luckydragon.example
