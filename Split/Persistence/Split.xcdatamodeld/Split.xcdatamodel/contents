@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="23000" systemVersion="25A000" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <entity name="SplitRecord" representedClassName="SplitRecord" syncable="YES">
+        <attribute name="createdAt" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="tax" attributeType="Decimal" defaultValueString="0.0"/>
+        <attribute name="tipKind" attributeType="String" defaultValueString="amount"/>
+        <attribute name="tipValue" attributeType="Decimal" defaultValueString="0.0"/>
+        <attribute name="title" attributeType="String" defaultValueString=""/>
+        <attribute name="total" attributeType="Decimal" defaultValueString="0.0"/>
+        <relationship name="items" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="ItemRecord" inverseName="split" inverseEntity="ItemRecord"/>
+        <relationship name="people" optional="YES" toMany="YES" deletionRule="Cascade" destinationEntity="PersonRecord" inverseName="split" inverseEntity="PersonRecord"/>
+        <fetchIndex name="byCreatedAt">
+            <fetchIndexElement property="createdAt" type="Binary" order="descending"/>
+        </fetchIndex>
+        <fetchIndex name="byID">
+            <fetchIndexElement property="id" type="Binary" order="ascending"/>
+        </fetchIndex>
+    </entity>
+    <entity name="ItemRecord" representedClassName="ItemRecord" syncable="YES">
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="name" attributeType="String" defaultValueString=""/>
+        <attribute name="position" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="price" attributeType="Decimal" defaultValueString="0.0"/>
+        <attribute name="quantity" attributeType="Integer 64" defaultValueString="1" usesScalarValueType="YES"/>
+        <relationship name="assignees" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="PersonRecord" inverseName="items" inverseEntity="PersonRecord"/>
+        <relationship name="split" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SplitRecord" inverseName="items" inverseEntity="SplitRecord"/>
+    </entity>
+    <entity name="PersonRecord" representedClassName="PersonRecord" syncable="YES">
+        <attribute name="colorName" attributeType="String" defaultValueString="blue"/>
+        <attribute name="id" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="name" attributeType="String" defaultValueString=""/>
+        <attribute name="position" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <relationship name="items" optional="YES" toMany="YES" deletionRule="Nullify" destinationEntity="ItemRecord" inverseName="assignees" inverseEntity="ItemRecord"/>
+        <relationship name="split" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SplitRecord" inverseName="people" inverseEntity="SplitRecord"/>
+    </entity>
+</model>

@@ -12,18 +12,21 @@ final class AppDependencies {
     let parser: ReceiptParser
     let textRecognizer: any TextRecognizing
     let cameraAuthorization: any CameraAuthorizing
+    let repository: any SplitRepository
 
     init(
         moneyFormatter: MoneyFormatter = MoneyFormatter(),
         calculator: SplitCalculator = SplitCalculator(),
         parser: ReceiptParser = ReceiptParser(),
         textRecognizer: any TextRecognizing = VisionTextRecognizer(),
-        cameraAuthorization: any CameraAuthorizing = SystemCameraAuthorization()
+        cameraAuthorization: any CameraAuthorizing = SystemCameraAuthorization(),
+        repository: (any SplitRepository)? = nil
     ) {
         self.moneyFormatter = moneyFormatter
         self.calculator = calculator
         self.parser = parser
         self.textRecognizer = textRecognizer
         self.cameraAuthorization = cameraAuthorization
+        self.repository = repository ?? CoreDataSplitRepository(stack: CoreDataStack())
     }
 }

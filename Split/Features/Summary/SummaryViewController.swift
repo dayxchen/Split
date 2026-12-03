@@ -53,7 +53,11 @@ final class SummaryViewController: UIViewController {
         configureHierarchy()
         configureDataSource()
 
-        actionBar.update(title: String(localized: "Done"), isEnabled: true)
+        actionBar.update(
+            title: String(localized: "Save Split"),
+            subtitle: String(localized: "Keeps it in your history"),
+            isEnabled: true
+        )
         actionBar.onTap = { [weak self] in self?.viewModel.doneTapped() }
 
         viewModel.$state
