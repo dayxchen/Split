@@ -10,14 +10,20 @@ final class AppDependencies {
     let moneyFormatter: MoneyFormatter
     let calculator: SplitCalculator
     let parser: ReceiptParser
+    let textRecognizer: any TextRecognizing
+    let cameraAuthorization: any CameraAuthorizing
 
     init(
         moneyFormatter: MoneyFormatter = MoneyFormatter(),
         calculator: SplitCalculator = SplitCalculator(),
-        parser: ReceiptParser = ReceiptParser()
+        parser: ReceiptParser = ReceiptParser(),
+        textRecognizer: any TextRecognizing = VisionTextRecognizer(),
+        cameraAuthorization: any CameraAuthorizing = SystemCameraAuthorization()
     ) {
         self.moneyFormatter = moneyFormatter
         self.calculator = calculator
         self.parser = parser
+        self.textRecognizer = textRecognizer
+        self.cameraAuthorization = cameraAuthorization
     }
 }
