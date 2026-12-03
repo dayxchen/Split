@@ -139,7 +139,7 @@ final class ReviewViewModel {
             warning: warning,
             continueSubtitle: bill.items.isEmpty
                 ? nil
-                : String(localized: "\(bill.items.count) items · \(formatter.string(from: bill.total))"),
+                : String(inflecting: "^[\(bill.items.count) item](inflect: true) · \(formatter.string(from: bill.total))"),
             canContinue: !bill.items.isEmpty
         )
     }

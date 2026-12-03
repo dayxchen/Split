@@ -40,31 +40,54 @@ final class AppCoordinator {
         showReview(for: BillDraft(bill: bill), receiptSubtotal: nil)
     }
 
-    private func startSplit(from receipt: ParsedReceipt) {
+    private func startSplit(from receipt: ParsedReceipt, animated: Bool = true) {
         let bill = receipt.makeBill(title: String(localized: "New Split"))
-        showReview(for: BillDraft(bill: bill), receiptSubtotal: receipt.subtotal)
+        showReview(for: BillDraft(bill: bill), receiptSubtotal: receipt.subtotal, animated: animated)
     }
 
-    private func showReview(for draft: BillDraft, receiptSubtotal: Decimal?) {
+    private func showReview(for draft: BillDraft, receiptSubtotal: Decimal?, animated: Bool = true) {
         self.draft = draft
         let viewModel = ReviewViewModel(
             draft: draft,
             receiptSubtotal: receiptSubtotal,
             formatter: dependencies.moneyFormatter
         )
+        viewModel.onContinue = { [weak self] in self?.showPeople() }
         let review = ReviewViewController(viewModel: viewModel)
-        navigationController.pushViewController(review, animated: true)
+        navigationController.pushViewController(review, animated: animated)
+    }
+
+    private func showPeople(animated: Bool = true) {
+        guard let draft else { return }
+        let viewModel = PeopleViewModel(draft: draft)
+        viewModel.onContinue = { [weak self] in self?.showAssign() }
+        navigationController.pushViewController(PeopleViewController(viewModel: viewModel), animated: animated)
+    }
+
+    private func showAssign(animated: Bool = true) {
+        guard let draft else { return }
+        let viewModel = AssignViewModel(
+            draft: draft,
+            calculator: dependencies.calculator,
+            formatter: dependencies.moneyFormatter
+        )
+        // onContinue (to the summary) is connected in the next step.
+        navigationController.pushViewController(AssignViewController(viewModel: viewModel), animated: animated)
     }
 }
 
 #if DEBUG
 extension AppCoordinator {
     fileprivate func openDemoScreenIfRequested() {
-        switch DemoLaunch.requestedScreen {
-        case .review:
-            startSplit(from: DemoLaunch.sampleReceipt(using: dependencies.parser))
-        case nil:
-            break
+        guard let screen = DemoLaunch.requestedScreen else { return }
+        let receipt = DemoLaunch.sampleReceipt(using: dependencies.parser)
+        startSplit(from: receipt, animated: false)
+        guard screen != .review, let draft else { return }
+
+        draft.update { DemoLaunch.addSamplePeople(to: &$0, assigningItems: screen == .assign) }
+        showPeople(animated: false)
+        if screen == .assign {
+            showAssign(animated: false)
         }
     }
 }

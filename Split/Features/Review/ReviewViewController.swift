@@ -176,10 +176,7 @@ final class ReviewViewController: UIViewController {
             content.text = row.name
             content.secondaryText = row.price
             content.secondaryTextProperties.color = row.isDiscount ? .systemGreen : .secondaryLabel
-            content.secondaryTextProperties.font = .monospacedDigitSystemFont(
-                ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize,
-                weight: .regular
-            )
+            content.secondaryTextProperties.font = .monospacedDigits(forTextStyle: .body)
             content.secondaryTextProperties.adjustsFontForContentSizeCategory = true
             cell.contentConfiguration = content
             cell.accessories = [.disclosureIndicator()]
@@ -198,10 +195,7 @@ final class ReviewViewController: UIViewController {
         let totalCell = UICollectionView.CellRegistration<UICollectionViewListCell, Row> { [weak self] cell, _, row in
             guard let self else { return }
             var content = UIListContentConfiguration.valueCell()
-            content.secondaryTextProperties.font = .monospacedDigitSystemFont(
-                ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize,
-                weight: .regular
-            )
+            content.secondaryTextProperties.font = .monospacedDigits(forTextStyle: .body)
             content.secondaryTextProperties.adjustsFontForContentSizeCategory = true
             cell.accessories = []
             switch row {

@@ -5,12 +5,14 @@ import SplitKit
 /// Debug-only launch arguments that open the app on a given screen with sample data, for
 /// screenshots and quick UI checks without scanning a real receipt:
 ///
-///     xcrun simctl launch booted com.example.Split -demo review
+///     xcrun simctl launch booted com.example.Split -demo review   # or people, assign
 ///
 /// Compiled out of release builds.
 enum DemoLaunch {
     enum Screen: String {
         case review
+        case people
+        case assign
     }
 
     static var requestedScreen: Screen? {
@@ -34,6 +36,21 @@ enum DemoLaunch {
         Total                    49.20
         Thank you for dining with us!
         """)
+    }
+
+    /// Three people, and optionally most items assigned (one shared, one left unassigned)
+    /// so the Assign screen shows every kind of row.
+    static func addSamplePeople(to bill: inout Bill, assigningItems: Bool) {
+        let ana = Person(name: "Ana Lopez", color: .blue)
+        let ben = Person(name: "Ben", color: .orange)
+        let chloe = Person(name: "Chloe Kim", color: .green)
+        bill.people = [ana, ben, chloe]
+        guard assigningItems else { return }
+
+        let owners: [[Person]] = [[ana, ben, chloe], [ben], [ana], [chloe]]
+        for (item, people) in zip(bill.items, owners) {
+            bill.setAssignees(Set(people.map(\.id)), for: item.id)
+        }
     }
 }
 #endif
