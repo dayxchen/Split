@@ -71,8 +71,25 @@ final class AppCoordinator {
             calculator: dependencies.calculator,
             formatter: dependencies.moneyFormatter
         )
-        // onContinue (to the summary) is connected in the next step.
+        viewModel.onContinue = { [weak self] in self?.showSummary() }
         navigationController.pushViewController(AssignViewController(viewModel: viewModel), animated: animated)
+    }
+
+    private func showSummary(animated: Bool = true) {
+        guard let draft else { return }
+        let viewModel = SummaryViewModel(
+            draft: draft,
+            calculator: dependencies.calculator,
+            formatter: dependencies.moneyFormatter
+        )
+        viewModel.onDone = { [weak self] in self?.finishSplit() }
+        navigationController.pushViewController(SummaryViewController(viewModel: viewModel), animated: animated)
+    }
+
+    /// Ends the flow and returns home. Saving to history is added with persistence.
+    private func finishSplit() {
+        draft = nil
+        navigationController.popToRootViewController(animated: true)
     }
 }
 
@@ -84,10 +101,12 @@ extension AppCoordinator {
         startSplit(from: receipt, animated: false)
         guard screen != .review, let draft else { return }
 
-        draft.update { DemoLaunch.addSamplePeople(to: &$0, assigningItems: screen == .assign) }
+        draft.update { DemoLaunch.addSamplePeople(to: &$0, assignment: screen == .people ? .none : screen == .assign ? .partial : .complete) }
         showPeople(animated: false)
-        if screen == .assign {
-            showAssign(animated: false)
+        guard screen != .people else { return }
+        showAssign(animated: false)
+        if screen == .summary {
+            showSummary(animated: false)
         }
     }
 }

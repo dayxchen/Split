@@ -107,9 +107,7 @@ final class ReviewViewModel {
         let items = bill.items.map { item in
             ItemRow(
                 id: item.id,
-                name: item.quantity > 1
-                    ? String(localized: "\(item.quantity)× \(item.name)", comment: "Quantity and item name, e.g. 2× Coffee")
-                    : item.name,
+                name: item.displayName,
                 price: formatter.string(from: item.price),
                 isDiscount: item.price < 0
             )

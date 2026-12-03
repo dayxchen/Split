@@ -193,9 +193,7 @@ final class AssignViewModel {
                 : String(localized: "shared by \(names)")
         }
 
-        let name = item.quantity > 1
-            ? String(localized: "\(item.quantity)× \(item.name)", comment: "Quantity and item name, e.g. 2× Coffee")
-            : item.name
+        let name = item.displayName
         let price = formatter.string(from: item.price)
         let includesSelected = selected.map { assignees.contains($0) } ?? false
 

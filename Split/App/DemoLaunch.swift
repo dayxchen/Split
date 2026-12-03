@@ -5,7 +5,7 @@ import SplitKit
 /// Debug-only launch arguments that open the app on a given screen with sample data, for
 /// screenshots and quick UI checks without scanning a real receipt:
 ///
-///     xcrun simctl launch booted com.example.Split -demo review   # or people, assign
+///     xcrun simctl launch booted com.example.Split -demo review   # or people, assign, summary
 ///
 /// Compiled out of release builds.
 enum DemoLaunch {
@@ -13,6 +13,14 @@ enum DemoLaunch {
         case review
         case people
         case assign
+        case summary
+    }
+
+    enum Assignment {
+        case none
+        /// All but the last item, so the Assign screen shows an unassigned row.
+        case partial
+        case complete
     }
 
     static var requestedScreen: Screen? {
@@ -38,16 +46,19 @@ enum DemoLaunch {
         """)
     }
 
-    /// Three people, and optionally most items assigned (one shared, one left unassigned)
-    /// so the Assign screen shows every kind of row.
-    static func addSamplePeople(to bill: inout Bill, assigningItems: Bool) {
+    /// Three people, with items assigned so every kind of row appears: shared by everyone,
+    /// one person each, and (for `.partial`) one left unassigned.
+    static func addSamplePeople(to bill: inout Bill, assignment: Assignment) {
         let ana = Person(name: "Ana Lopez", color: .blue)
         let ben = Person(name: "Ben", color: .orange)
         let chloe = Person(name: "Chloe Kim", color: .green)
         bill.people = [ana, ben, chloe]
-        guard assigningItems else { return }
+        guard assignment != .none else { return }
 
-        let owners: [[Person]] = [[ana, ben, chloe], [ben], [ana], [chloe]]
+        var owners: [[Person]] = [[ana, ben, chloe], [ben], [ana], [chloe]]
+        if assignment == .complete {
+            owners.append([ana, chloe])
+        }
         for (item, people) in zip(bill.items, owners) {
             bill.setAssignees(Set(people.map(\.id)), for: item.id)
         }
