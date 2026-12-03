@@ -77,12 +77,14 @@ final class ScanViewController: UIViewController {
         }
     }
 
-    /// VoiceOver users can't see the spinner change into an error, so say it.
+    /// VoiceOver users can't see the spinner change into an error, so say it; a failure
+    /// also gets a warning haptic, felt even with the phone held away from the receipt.
     private func announce(_ state: ScanViewModel.State) {
         switch state {
         case .reading:
             UIAccessibility.post(notification: .announcement, argument: String(localized: "Reading receipt"))
         case .failed(let failure):
+            Haptics.warning()
             UIAccessibility.post(notification: .screenChanged, argument: "\(failure.title). \(failure.message)")
         case .idle:
             break

@@ -138,7 +138,11 @@ final class PeopleViewController: UIViewController {
 
     private func configureDataSource() {
         let entryCellRegistration = UICollectionView.CellRegistration<NameEntryCell, Row> { [weak self] cell, _, _ in
-            cell.onSubmit = { self?.viewModel.addPerson(named: $0) ?? false }
+            cell.onSubmit = { name in
+                let added = self?.viewModel.addPerson(named: name) ?? false
+                if added { Haptics.light() }
+                return added
+            }
             cell.onTextChange = { self?.viewModel.entryTextChanged() }
             cell.setError(self?.state.entryError)
             self?.entryCell = cell

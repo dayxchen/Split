@@ -58,10 +58,21 @@ final class PersonChipCell: UICollectionViewCell {
         amountLabel.text = chip.amount
 
         let color = chip.color.uiColor
-        background.backgroundColor = chip.isSelected
-            ? color.withAlphaComponent(0.18)
-            : .secondarySystemGroupedBackground
-        background.layer.borderWidth = chip.isSelected ? 2 : 0
+        let selectionChanged = isChipSelected != chip.isSelected && chipColor != nil
+        isChipSelected = chip.isSelected
+        let applySelection = {
+            self.background.backgroundColor = chip.isSelected
+                ? color.withAlphaComponent(0.18)
+                : .secondarySystemGroupedBackground
+            self.background.layer.borderWidth = chip.isSelected ? 2 : 0
+        }
+        // A short cross-fade when the selection moves between people, so the eye follows
+        // it; instant with Reduce Motion or on first display.
+        if selectionChanged, window != nil, !UIAccessibility.isReduceMotionEnabled {
+            UIView.transition(with: background, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction], animations: applySelection)
+        } else {
+            applySelection()
+        }
         // Border colors are CGColors, which don't follow dark mode on their own; resolve
         // against this cell's traits (and again on a mode change, below).
         background.layer.borderColor = color.resolvedColor(with: traitCollection).cgColor
@@ -74,4 +85,5 @@ final class PersonChipCell: UICollectionViewCell {
     }
 
     private var chipColor: UIColor?
+    private var isChipSelected = false
 }

@@ -82,13 +82,24 @@ final class AssignViewModel {
     }
 
     /// Puts the selected person on the item, or takes them off it.
-    func itemTapped(id: LineItem.ID) {
-        guard let personID = state.selectedPerson?.id else { return }
-        toggle(personID: personID, onItem: id)
+    /// - Returns: What changed, for VoiceOver to announce ("Ana added to Pizza").
+    @discardableResult
+    func itemTapped(id: LineItem.ID) -> String? {
+        guard let personID = state.selectedPerson?.id else { return nil }
+        return toggle(personID: personID, onItem: id)
     }
 
-    func toggle(personID: Person.ID, onItem itemID: LineItem.ID) {
+    /// - Returns: What changed, for VoiceOver to announce.
+    @discardableResult
+    func toggle(personID: Person.ID, onItem itemID: LineItem.ID) -> String? {
         draft.update { $0.toggle(personID, on: itemID) }
+
+        let bill = draft.bill
+        guard let person = bill.people.first(where: { $0.id == personID }),
+              let item = bill.items.first(where: { $0.id == itemID }) else { return nil }
+        return bill.assignees(of: itemID).contains(person)
+            ? String(localized: "\(person.name) added to \(item.displayName)")
+            : String(localized: "\(person.name) removed from \(item.displayName)")
     }
 
     func shareWithEveryone(itemID: LineItem.ID) {

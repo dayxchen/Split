@@ -166,40 +166,58 @@ final class SummaryViewController: UIViewController {
         let personCell = UICollectionView.CellRegistration<PersonListCell, Person.ID> { [weak self] cell, _, id in
             guard let self, let person = state.people.first(where: { $0.id == id }) else { return }
             cell.avatar.configure(initials: person.initials, color: person.color)
-
-            var content = UIListContentConfiguration.subtitleCell()
-            content.text = person.name
-            content.textProperties.font = .preferredFont(forTextStyle: .headline)
-            content.secondaryText = person.detail
-            content.secondaryTextProperties.color = .secondaryLabel
-            cell.contentConfiguration = content
-            cell.accessories = [
-                cell.avatarAccessory,
-                .label(text: person.total, options: .init(
-                    tintColor: .label,
-                    font: .monospacedDigits(forTextStyle: .headline, weight: .semibold),
-                    adjustsFontForContentSizeCategory: true
-                )),
-                // Tapping anywhere on the row expands or collapses the breakdown.
-                .outlineDisclosure(options: .init(style: .cell)),
-            ]
             cell.accessibilityLabel = person.accessibilityLabel
+
+            cell.configurationUpdateHandler = { cell, state in
+                guard let cell = cell as? PersonListCell else { return }
+                // A custom label replaces what the outline accessory would say, so add the
+                // expanded state back for VoiceOver.
+                cell.accessibilityValue = state.isExpanded ? String(localized: "Expanded") : String(localized: "Collapsed")
+                cell.accessibilityHint = state.isExpanded
+                    ? String(localized: "Hides the breakdown.")
+                    : String(localized: "Shows what makes up this total.")
+                let isStacked = state.prefersStackedLayout
+                var content = UIListContentConfiguration.subtitleCell()
+                content.text = isStacked ? "\(person.name)\n\(person.total)" : person.name
+                content.textProperties.font = .preferredFont(forTextStyle: .headline)
+                content.secondaryText = person.detail
+                content.secondaryTextProperties.color = .secondaryLabel
+                cell.contentConfiguration = content
+
+                var accessories = [cell.avatarAccessory]
+                if !isStacked {
+                    accessories.append(.label(text: person.total, options: .init(
+                        tintColor: .label,
+                        font: .monospacedDigits(forTextStyle: .headline, weight: .semibold),
+                        adjustsFontForContentSizeCategory: true
+                    )))
+                }
+                // Tapping anywhere on the row expands or collapses the breakdown.
+                accessories.append(.outlineDisclosure(options: .init(style: .cell)))
+                cell.accessories = accessories
+            }
         }
 
         let lineCell = UICollectionView.CellRegistration<UICollectionViewListCell, SummaryViewModel.Line.ID> { [weak self] cell, _, id in
             guard let self,
                   let line = state.people.first(where: { $0.id == id.person })?.lines.first(where: { $0.id == id }) else { return }
-            var content = UIListContentConfiguration.subtitleCell()
-            content.text = line.title
-            content.secondaryText = line.detail
-            content.secondaryTextProperties.color = .secondaryLabel
-            cell.contentConfiguration = content
-            cell.accessories = [
-                .label(text: line.amount, options: .init(
-                    font: .monospacedDigits(forTextStyle: .body),
-                    adjustsFontForContentSizeCategory: true
-                )),
-            ]
+            cell.configurationUpdateHandler = { cell, state in
+                guard let cell = cell as? UICollectionViewListCell else { return }
+                let isStacked = state.prefersStackedLayout
+                var content = UIListContentConfiguration.subtitleCell()
+                content.text = line.title
+                content.secondaryText = isStacked
+                    ? [line.detail, line.amount].compactMap { $0 }.joined(separator: "\n")
+                    : line.detail
+                content.secondaryTextProperties.color = .secondaryLabel
+                cell.contentConfiguration = content
+                cell.accessories = isStacked ? [] : [
+                    .label(text: line.amount, options: .init(
+                        font: .monospacedDigits(forTextStyle: .body),
+                        adjustsFontForContentSizeCategory: true
+                    )),
+                ]
+            }
             cell.accessibilityLabel = [line.title, line.detail, line.amount].compactMap { $0 }.joined(separator: ", ")
         }
 

@@ -148,21 +148,27 @@ final class HistoryViewController: UIViewController {
     private func configureDataSource() {
         let cell = UICollectionView.CellRegistration<UICollectionViewListCell, UUID> { [weak self] cell, _, id in
             guard let row = self?.sections.lazy.flatMap(\.rows).first(where: { $0.id == id }) else { return }
-            var content = UIListContentConfiguration.subtitleCell()
-            content.text = row.title
-            content.textProperties.font = .preferredFont(forTextStyle: .headline)
-            content.secondaryText = row.detail
-            content.secondaryTextProperties.color = .secondaryLabel
-            content.textToSecondaryTextVerticalPadding = 3
-            cell.contentConfiguration = content
-            cell.accessories = [
-                .label(text: row.total, options: .init(
-                    tintColor: .label,
-                    font: .monospacedDigits(forTextStyle: .body, weight: .semibold),
-                    adjustsFontForContentSizeCategory: true
-                )),
-                .disclosureIndicator(),
-            ]
+            cell.configurationUpdateHandler = { cell, state in
+                guard let cell = cell as? UICollectionViewListCell else { return }
+                let isStacked = state.prefersStackedLayout
+                var content = UIListContentConfiguration.subtitleCell()
+                content.text = row.title
+                content.textProperties.font = .preferredFont(forTextStyle: .headline)
+                content.secondaryText = isStacked ? "\(row.total)\n\(row.detail)" : row.detail
+                content.secondaryTextProperties.color = .secondaryLabel
+                content.textToSecondaryTextVerticalPadding = 3
+                cell.contentConfiguration = content
+
+                var accessories: [UICellAccessory] = [.disclosureIndicator()]
+                if !isStacked {
+                    accessories.insert(.label(text: row.total, options: .init(
+                        tintColor: .label,
+                        font: .monospacedDigits(forTextStyle: .body, weight: .semibold),
+                        adjustsFontForContentSizeCategory: true
+                    )), at: 0)
+                }
+                cell.accessories = accessories
+            }
             cell.accessibilityLabel = row.accessibilityLabel
             cell.accessibilityHint = String(localized: "Opens the split.")
         }

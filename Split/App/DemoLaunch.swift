@@ -5,7 +5,7 @@ import SplitKit
 /// Debug-only launch arguments that open the app on a given screen with sample data, for
 /// screenshots and quick UI checks without scanning a real receipt:
 ///
-///     xcrun simctl launch booted com.example.Split -demo review   # or people, assign, summary, history
+///     xcrun simctl launch booted com.davin.Split -demo review   # or people, assign, summary, history
 ///
 /// Compiled out of release builds.
 enum DemoLaunch {

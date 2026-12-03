@@ -237,7 +237,7 @@ final class AssignViewController: UIViewController {
                 ? String(localized: "Remove \(chip.name)")
                 : String(localized: "Add \(chip.name)")
             return UIAccessibilityCustomAction(name: name) { [weak self] _ in
-                self?.viewModel.toggle(personID: chip.id, onItem: itemID)
+                self?.announce(self?.viewModel.toggle(personID: chip.id, onItem: itemID))
                 return true
             }
         }
@@ -246,6 +246,12 @@ final class AssignViewController: UIViewController {
             return true
         })
         return actions
+    }
+
+    /// VoiceOver doesn't reread a row whose label changed under it, so say what happened.
+    private func announce(_ message: String?) {
+        guard let message, UIAccessibility.isVoiceOverRunning else { return }
+        UIAccessibility.post(notification: .announcement, argument: message)
     }
 
     private func makeMoreMenuButton() -> UIBarButtonItem {
@@ -279,10 +285,13 @@ extension AssignViewController: UICollectionViewDelegate {
         collectionView.deselectItem(at: indexPath, animated: false)
         switch dataSource.itemIdentifier(for: indexPath) {
         case .person(let id):
+            guard id != state.selectedPerson?.id else { return }
+            Haptics.selection()
             viewModel.selectPerson(id: id)
-            collectionView.scrollToItem(at: indexPath, at: .centeredHorizontally, animated: true)
+            collectionView.scrollToItem(at: indexPath, at: .centeredHorizontally, animated: !UIAccessibility.isReduceMotionEnabled)
         case .item(let id):
-            viewModel.itemTapped(id: id)
+            Haptics.selection()
+            announce(viewModel.itemTapped(id: id))
         case nil:
             break
         }

@@ -29,11 +29,15 @@ final class TipEditorViewController: FormSheetViewController {
             )
         }
 
-        presetStack.axis = .horizontal
         presetStack.distribution = .fillEqually
         presetStack.spacing = 8
         for percent in viewModel.presets {
             presetStack.addArrangedSubview(makePresetButton(percent: percent))
+        }
+        // Four buttons in a row don't fit at accessibility text sizes; stack them instead.
+        updatePresetAxis()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            self.updatePresetAxis()
         }
 
         valueField.textField.text = viewModel.text
@@ -84,6 +88,10 @@ final class TipEditorViewController: FormSheetViewController {
             valueField.textField.placeholder = "0.00"
         }
         updatePresetSelection()
+    }
+
+    private func updatePresetAxis() {
+        presetStack.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
     }
 
     private func makePresetButton(percent: Decimal) -> UIButton {

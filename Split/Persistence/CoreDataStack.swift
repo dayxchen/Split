@@ -21,7 +21,7 @@ final class CoreDataStack: Sendable {
         return model
     }()
 
-    private static let logger = Logger(subsystem: "com.example.Split", category: "Persistence")
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Split", category: "Persistence")
 
     /// - Parameter inMemory: For tests and previews. Uses SQLite at `/dev/null`, not
     ///   `NSInMemoryStoreType`, so tests run against the same store type as the app.

@@ -75,9 +75,11 @@ final class AppCoordinator {
         Task {
             do {
                 try await dependencies.repository.save(draft.bill)
+                Haptics.success()
                 self.draft = nil
                 navigationController.popToRootViewController(animated: true)
             } catch {
+                Haptics.warning()
                 showSaveFailedAlert()
             }
         }

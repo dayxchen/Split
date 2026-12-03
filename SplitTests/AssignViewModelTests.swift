@@ -142,6 +142,15 @@ struct AssignViewModelTests {
         #expect(viewModel.state.unassignedCount == 3)
     }
 
+    @Test("Each toggle says what changed, for VoiceOver")
+    func announcements() {
+        let (viewModel, _) = makeViewModel()
+
+        #expect(viewModel.itemTapped(id: wine.id) == "Ana added to 2× Wine")
+        #expect(viewModel.itemTapped(id: wine.id) == "Ana removed from 2× Wine")
+        #expect(viewModel.toggle(personID: ben.id, onItem: pizza.id) == "Ben added to Pizza")
+    }
+
     @Test("Removing the selected person elsewhere selects the first remaining person")
     func selectedPersonRemoved() {
         let (viewModel, draft) = makeViewModel()

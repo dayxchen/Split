@@ -12,6 +12,7 @@ final class NameEntryCell: UICollectionViewListCell, UITextFieldDelegate {
     let textField = UITextField()
     private let addButton = UIButton(type: .system)
     private let errorLabel = UILabel()
+    private let row = UIStackView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -44,9 +45,14 @@ final class NameEntryCell: UICollectionViewListCell, UITextFieldDelegate {
         addButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         addButton.addAction(UIAction { [weak self] _ in self?.submit() }, for: .primaryActionTriggered)
 
-        let row = UIStackView(arrangedSubviews: [icon, textField, addButton])
+        row.addArrangedSubview(icon)
+        row.addArrangedSubview(textField)
+        row.addArrangedSubview(addButton)
         row.spacing = 12
-        row.alignment = .center
+        updateRowAxis()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            self.updateRowAxis()
+        }
 
         errorLabel.font = .preferredFont(forTextStyle: .footnote)
         errorLabel.adjustsFontForContentSizeCategory = true
@@ -72,6 +78,15 @@ final class NameEntryCell: UICollectionViewListCell, UITextFieldDelegate {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+    /// At accessibility text sizes the field gets the full width, with Add below it.
+    private func updateRowAxis() {
+        let isLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        row.axis = isLarge ? .vertical : .horizontal
+        row.alignment = isLarge ? .fill : .center
+        // The icon is decorative; stacked, it would only push the field down.
+        row.arrangedSubviews.first?.isHidden = isLarge
+    }
 
     /// Shows or hides the error under the field. The collection view resizes the cell
     /// because self-sizing invalidation includes constraint changes.

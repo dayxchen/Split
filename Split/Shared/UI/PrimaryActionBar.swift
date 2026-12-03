@@ -37,6 +37,18 @@ final class PrimaryActionBar: UIView {
         button.translatesAutoresizingMaskIntoConstraints = false
         addSubview(button)
 
+        // At the largest text sizes the bar would cover a third of the screen. Like tab
+        // bars and toolbars, it stops growing at the largest standard size, and a long
+        // press shows its title in the Large Content Viewer instead.
+        maximumContentSizeCategory = .extraExtraExtraLarge
+        button.showsLargeContentViewer = true
+        button.addInteraction(UILargeContentViewerInteraction())
+        // The subtitle is a nice-to-have; at accessibility sizes it would double the bar's
+        // height, so it's left out there (the Large Content Viewer still shows it).
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            self.applySubtitle()
+        }
+
         NSLayoutConstraint.activate([
             separator.topAnchor.constraint(equalTo: topAnchor),
             separator.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -58,9 +70,24 @@ final class PrimaryActionBar: UIView {
         separatorHeight.constant = 1 / max(traitCollection.displayScale, 1)   // one physical pixel
     }
 
+    private var subtitle: String?
+
+    private func applySubtitle() {
+        // The bar caps its own size category, so ask the window's: that's the user's setting.
+        let category = window?.traitCollection.preferredContentSizeCategory ?? traitCollection.preferredContentSizeCategory
+        button.configuration?.subtitle = category.isAccessibilityCategory ? nil : subtitle
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        applySubtitle()
+    }
+
     func update(title: String, subtitle: String? = nil, isEnabled: Bool) {
         button.configuration?.title = title
-        button.configuration?.subtitle = subtitle
+        self.subtitle = subtitle
+        applySubtitle()
+        button.largeContentTitle = [title, subtitle].compactMap { $0 }.joined(separator: ", ")
         button.isEnabled = isEnabled
     }
 }

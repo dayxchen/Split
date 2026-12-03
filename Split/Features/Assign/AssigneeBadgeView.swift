@@ -52,6 +52,22 @@ final class AssigneeBadgeView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
+    /// A quick scale-up and settle, to draw the eye to a change. Skipped with Reduce
+    /// Motion, where the color change alone shows what happened.
+    func pop() {
+        guard !UIAccessibility.isReduceMotionEnabled, window != nil else { return }
+        transform = CGAffineTransform(scaleX: 0.8, y: 0.8)
+        UIView.animate(
+            withDuration: 0.35,
+            delay: 0,
+            usingSpringWithDamping: 0.5,
+            initialSpringVelocity: 0.8,
+            options: [.allowUserInteraction, .beginFromCurrentState]
+        ) {
+            self.transform = .identity
+        }
+    }
+
     private var diameter: CGFloat {
         UIFontMetrics(forTextStyle: .body).scaledValue(for: baseDiameter, compatibleWith: traitCollection)
     }
